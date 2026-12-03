@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Герман Гаджимагомедов · Python</title>
+<meta name="description" content="Портфолио Python backend-разработчика: FastAPI, asyncio, Telegram-боты, интеграции с LLM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: журнал сервиса — каждый проект как работающий эндпоинт: текст слева, живой терминал справа; герой — консоль API + лог uvicorn */
+:root{
+  --bg:#f3f4f2; --surface:#ffffff; --ink:#141a22; --muted:#5a6573; --line:#d6dbe0;
+  --accent:#2a5d94; --hot:#e0a800; --err:#c8384b; --ok:#2e9d6a;
+  --term-bg:#0c1117; --term-panel:#131a22; --term-fg:#e4e9ef; --term-dim:#8796a8; --term-line:#232d39;
+  --py-yellow:#ffd43b;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#0b0f14; --surface:#121820; --ink:#e3e8ee; --muted:#93a0b0; --line:#232c37; --accent:#7fb2ec; --hot:#ffd43b; --err:#ff7184; --ok:#4cc38a; --term-bg:#06090d; --term-panel:#0e141b; --term-line:#1d2631; color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0b0f14; --surface:#121820; --ink:#e3e8ee; --muted:#93a0b0; --line:#232c37; --accent:#7fb2ec; --hot:#ffd43b; --err:#ff7184; --ok:#4cc38a; --term-bg:#06090d; --term-panel:#0e141b; --term-line:#1d2631; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+body{background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.6; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); -webkit-font-smoothing:antialiased; overflow-x:clip}
+a{color:var(--accent); text-underline-offset:3px}
+a:focus-visible, button:focus-visible, input:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:4px}
+.wrap{max-width:1160px; margin:0 auto}
+h1,h2,h3{font-family:var(--display); text-wrap:balance; margin:0; line-height:1.08}
+.label{font-family:var(--mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+
+nav.top{display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; padding-block:20px; border-bottom:1px solid var(--line)}
+nav.top .who{font-family:var(--mono); font-size:13px; display:flex; align-items:center; gap:8px}
+nav.top .who i{width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent)}
+nav.top ul{display:flex; gap:20px; list-style:none; margin:0; padding:0; flex-wrap:wrap}
+nav.top a{color:var(--ink); text-decoration:none; font-size:14px}
+nav.top a:hover{color:var(--accent)}
+
+.hero{display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,1fr); gap:48px; align-items:start; padding-block:56px 64px}
+.hero h1{font-size:clamp(34px, 5.2vw, 70px); font-weight:800; letter-spacing:-.03em; overflow-wrap:anywhere}
+.hero h1 span{display:block; color:var(--muted); font-weight:500}
+.role{margin:22px 0 0; font-size:21px; max-width:34ch; line-height:1.45}
+.role b{font-weight:600; color:var(--accent)}
+.pitch{color:var(--muted); max-width:56ch; margin:16px 0 0}
+.contacts{display:flex; flex-wrap:wrap; gap:10px; margin-top:28px}
+.chip{display:inline-flex; align-items:center; gap:8px; padding:9px 14px; min-height:44px; border:1px solid var(--line); background:var(--surface); border-radius:999px; color:var(--ink); text-decoration:none; font-size:14px; font-family:var(--body); cursor:pointer; max-width:100%; overflow-wrap:anywhere}
+.chip:hover{border-color:var(--accent)}
+.chip.primary{background:var(--accent); border-color:var(--accent); color:var(--bg)}
+.toast{font-family:var(--mono); font-size:12px; color:var(--muted); margin-top:10px; min-height:1.2em}
+.facts{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; margin-top:36px; padding-top:22px; border-top:1px solid var(--line)}
+.facts .v{font-family:var(--mono); font-size:24px; font-variant-numeric:tabular-nums; line-height:1.1}
+.facts .k{font-size:13px; color:var(--muted); margin-top:4px}
+
+.inst{background:var(--term-bg); color:var(--term-fg); border-radius:16px; overflow:hidden; border:1px solid var(--term-line); min-width:0; font-family:var(--mono)}
+.inst-head{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center; padding:10px 14px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--term-dim); border-bottom:1px solid var(--term-line)}
+.inst-head .dots{display:inline-flex; gap:6px; align-items:center}
+.inst-head .dots i{width:9px; height:9px; border-radius:50%; background:var(--term-line)}
+.inst-head .dots i:first-child{background:var(--py-yellow)}
+.inst-head .live{display:inline-flex; align-items:center; gap:6px; color:var(--term-fg)}
+.inst-head .live::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--ok); animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+.inst-foot{display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; padding:12px 14px; border-top:1px solid var(--term-line); font-size:12px}
+.inst-foot .grow{flex:1 1 160px; min-width:0}
+.note{font-size:11px; color:var(--term-dim); font-family:var(--mono)}
+.btn{background:var(--py-yellow); color:#14171c; border:0; border-radius:8px; padding:9px 14px; min-height:40px; font:inherit; font-size:12px; font-weight:500; cursor:pointer}
+.btn:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.5; cursor:default}
+.ghost{background:transparent; color:var(--term-fg); border:1px solid var(--term-line); border-radius:8px; padding:8px 11px; min-height:40px; font:inherit; font-size:12px; cursor:pointer}
+.ghost:hover{border-color:var(--term-dim)}
+.ghost[aria-pressed="true"]{border-color:var(--py-yellow); color:var(--py-yellow)}
+.tin{width:100%; background:var(--term-panel); color:var(--term-fg); border:1px solid var(--term-line); border-radius:8px; padding:9px 10px; font:inherit; font-size:16px}
+pre.code{margin:0; padding:12px 14px; font-size:12.5px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--term-fg)}
+.k-key{color:#9cc8ff} .k-str{color:#b8e39a} .k-num{color:var(--py-yellow)} .k-dim{color:var(--term-dim)}
+.s-ok{color:var(--ok)} .s-err{color:var(--err)} .s-hot{color:var(--py-yellow)}
+
+.hero-right{display:grid; gap:14px; min-width:0}
+.eps{display:flex; flex-wrap:wrap; gap:6px; padding:12px 14px; border-bottom:1px solid var(--term-line)}
+.eps .ghost b{font-weight:500; margin-right:6px}
+.eps .m-get b{color:var(--ok)} .eps .m-post b{color:#9cc8ff}
+.req{border-bottom:1px solid var(--term-line); min-height:76px}
+.resp-head{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:10px 14px 0; font-size:12px}
+.resp{min-height:150px}
+.log{margin:0; padding:10px 14px; list-style:none; font-size:11.5px; line-height:1.7; color:var(--term-dim); height:132px; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end}
+.log li{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+section{padding-block:64px; border-top:1px solid var(--line)}
+.sec-head{display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; margin-bottom:36px}
+.sec-head h2{font-size:clamp(30px, 4.4vw, 48px); font-weight:800; letter-spacing:-.02em}
+.sec-head p{margin:0; color:var(--muted); max-width:52ch}
+
+.pipe{display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); margin:0; padding:0; counter-reset:st}
+.pipe li{list-style:none; position:relative; padding:18px 16px 16px 0; border-top:2px solid var(--line)}
+.pipe li::before{counter-increment:st; content:counter(st, decimal-leading-zero); font-family:var(--mono); font-size:12px; color:var(--accent); display:block; margin-bottom:8px}
+.pipe li::after{content:""; position:absolute; top:-6px; left:0; width:10px; height:10px; border-radius:50%; background:var(--bg); border:2px solid var(--accent)}
+.pipe b{display:block; font-family:var(--display); font-size:18px}
+.pipe span{display:block; color:var(--muted); font-size:14px; margin-top:4px}
+
+.exp{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); gap:44px; padding-block:44px; border-bottom:1px solid var(--line); align-items:start}
+.exp:last-child{border-bottom:0}
+.exp-main{min-width:0}
+.meta{display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:12px}
+.kind{font-family:var(--mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase; padding:3px 8px; border-radius:4px; border:1px solid currentColor; color:var(--accent)}
+.exp h3{font-size:clamp(24px, 3vw, 34px); font-weight:800; letter-spacing:-.01em}
+.lede{margin:12px 0 0; max-width:60ch}
+.exp ul{margin:14px 0 0; padding-left:18px; color:var(--muted); max-width:62ch}
+.exp ul li{margin-top:5px}
+.exp ul li b{color:var(--ink); font-weight:600}
+.stack{display:flex; flex-wrap:wrap; gap:6px; margin-top:18px}
+.stack span{font-family:var(--mono); font-size:12px; padding:3px 8px; background:var(--surface); border:1px solid var(--line); border-radius:4px}
+.metrics{display:flex; gap:28px; flex-wrap:wrap; margin-top:22px}
+.metric .v{font-family:var(--mono); font-size:28px; font-weight:500; font-variant-numeric:tabular-nums; line-height:1.1}
+.metric .k{font-size:13px; color:var(--muted); margin-top:2px}
+.metric.hl .v{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="top" aria-label="Разделы">
+    <div class="who"><i aria-hidden="true"></i>открыт к предложениям</div>
+    <ul>
+      <li><a href="#projects">Проекты</a></li>
+      <li><a href="#experience">Опыт</a></li>
+      <li><a href="#skills">Навыки</a></li>
+      <li><a href="#contact">Контакты</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <div class="label">Python Backend Developer · удалённо</div>
+      <h1 style="margin-top:14px">Герман<span>Гаджимагомедов</span></h1>
+      <p class="role">Пишу <b>асинхронные сервисы на FastAPI</b>, Telegram-ботов на aiogram 3 и подключаю к продуктам LLM.</p>
+      <p class="pitch">Веду проект целиком: требования, архитектура, API-контракт, код, Docker. Почти два года работал аналитиком на практиках, поэтому сам пишу ТЗ и проектирую API так, чтобы бизнесу и команде было понятно, что и зачем делается. Магистрант НИТУ «МИСИС».</p>
+      <div class="contacts">
+        <a class="chip primary" href="https://t.me/SA_BA_ML" target="_blank" rel="noopener">Telegram · @SA_BA_ML</a>
+        <a class="chip" href="https://github.com/HPAINH" target="_blank" rel="noopener">GitHub · HPAINH</a>
+        <button class="chip copy-mail" type="button" data-toast="toast-top">german.gadzhimagomedov@gmail.com</button>
+      </div>
+      <div class="toast" id="toast-top" aria-live="polite"></div>
+      <div class="facts">
+        <div><div class="v">7+</div><div class="k">своих сервисов и ботов</div></div>
+        <div><div class="v">~2 года</div><div class="k">практики: требования и REST API</div></div>
+        <div><div class="v">с отличием</div><div class="k">бакалавриат РТУ МИРЭА</div></div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <figure class="inst" style="margin:0" aria-label="Консоль API HH AutoApply">
+        <div class="inst-head"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>hh-autoapply · api v1</span><span class="live">uvicorn</span></div>
+        <div class="eps" role="group" aria-label="Эндпоинты">
+          <button class="ghost m-get" type="button" data-ep="0" aria-pressed="true"><b>GET</b>/health</button>
+          <button class="ghost m-post" type="button" data-ep="1" aria-pressed="false"><b>POST</b>/vacancies/score</button>
+          <button class="ghost m-post" type="button" data-ep="2" aria-pressed="false"><b>POST</b>/licenses/activate</button>
+          <button class="ghost m-post" type="button" data-ep="3" aria-pressed="false"><b>POST</b>/licenses/activate <span class="s-err">· занят</span></button>
+        </div>
+        <div class="req"><pre class="code" id="req"></pre></div>
+        <div class="resp-head"><span id="status" class="k-dim">—</span><span id="lat" class="k-dim"></span></div>
+        <div class="resp"><pre class="code" id="resp"></pre></div>
+        <div class="inst-foot"><span class="note">Нажмите эндпоинт: запрос и ответ в формате API проекта, данные условные.</span></div>
+      </figure>
+      <div class="inst" aria-label="Лог сервера">
+        <ul class="log" id="log"></ul>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head"><h2>Как я работаю</h2><p>Один цикл в каждом проекте: сначала договориться, что строим, потом строить.</p></div>
+    <ol class="pipe">
+      <li><b>Требования</b><span>Интервью, AS-IS / TO-BE, ТЗ</span></li>
+      <li><b>Архитектура</b><span>Компоненты, BPMN, UML</span></li>
+      <li><b>API-контракт</b><span>Эндпоинты, схемы Pydantic, OpenAPI</span></li>
+      <li><b>Код</b><span>FastAPI, asyncio, aiogram 3</span></li>
+      <li><b>Проверка</b><span>pytest, обработка ошибок, лимиты</span></li>
+      <li><b>Запуск</b><span>Docker, .env-конфигурация</span></li>
+    </ol>
+  </section>
+
+  <style>
+  .flow{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; padding:16px 14px 8px; position:relative}
+  .node{border:1px solid var(--term-line); background:var(--term-panel); border-radius:10px; padding:10px; min-height:84px; transition:border-color .25s, box-shadow .25s}
+  .node .n{font-size:12px; color:var(--term-fg)}
+  .node .d{font-size:10.5px; color:var(--term-dim); margin-top:4px; line-height:1.4}
+  .node.on{border-color:var(--py-yellow); box-shadow:0 0 0 3px color-mix(in srgb, var(--py-yellow) 18%, transparent)}
+  .site{margin:0 14px; border:1px dashed var(--term-line); border-radius:10px; padding:8px 10px; font-size:11px; color:var(--term-dim); transition:border-color .25s, color .25s}
+  .site.on{border-color:var(--py-yellow); color:var(--term-fg)}
+  .wire{font-size:11px; color:var(--term-dim); text-align:center; padding:2px 14px 0}
+  .steps{margin:0; padding:10px 14px; list-style:none; font-size:12px; line-height:1.65; min-height:178px; border-top:1px solid var(--term-line)}
+  .steps li{color:var(--term-dim)}
+  .steps li b{font-weight:500; color:var(--term-fg)}
+  </style>
+  <section id="projects">
+    <div class="sec-head">
+      <h2>Проекты</h2>
+      <p>Справа у каждого проекта показано, как он работает. Нажимайте кнопки и вводите свои данные.</p>
+    </div>
+
+    <article class="exp">
+      <div class="exp-main">
+        <div class="meta"><span class="kind">Backend · 3 компонента</span><span class="label">Автоотклики на hh.ru</span></div>
+        <h3>HH AutoApply</h3>
+        <p class="lede">Система из Chrome-расширения, FastAPI-backend и Telegram-бота: сама находит подходящие вакансии и откликается на них.</p>
+        <ul>
+          <li>Расширение работает в браузере пользователя, а сервер оценивает вакансии и управляет логикой. <b>Сервер не получает доступа к аккаунту</b>: так снят главный риск безопасности.</li>
+          <li>Лицензирование: ключи активации с привязкой к устройству, промокоды, автоматическая выдача и продление подписки после оплаты через <b>Telegram Stars</b>.</li>
+          <li>Telegram Mini App внутри бота для управления и оплаты.</li>
+          <li>До кода написал полное ТЗ: AS-IS / TO-BE, BPMN- и UML-диаграммы.</li>
+        </ul>
+        <div class="metrics">
+          <div class="metric hl"><div class="v">3</div><div class="k">компонента за одним API</div></div>
+          <div class="metric"><div class="v">0</div><div class="k">паролей и cookies на сервере</div></div>
+        </div>
+        <div class="stack"><span>Python</span><span>FastAPI</span><span>Pydantic</span><span>aiogram 3</span><span>Telegram Mini App</span><span>JavaScript</span></div>
+      </div>
+      <div class="inst">
+        <div class="inst-head"><span>цикл автоотклика</span><span id="cyc-lbl">шаг 0/7</span></div>
+        <div class="site" id="n-hh">hh.ru · страница поиска в браузере пользователя</div>
+        <div class="wire" aria-hidden="true">↕</div>
+        <div class="flow">
+          <div class="node" id="n-ext"><div class="n">Chrome-расширение</div><div class="d">читает вакансии, нажимает «Откликнуться»</div></div>
+          <div class="node" id="n-api"><div class="n">FastAPI</div><div class="d">лицензия, оценка вакансий, выбор резюме</div></div>
+          <div class="node" id="n-bot"><div class="n">Telegram-бот</div><div class="d">управление, оплата Stars, уведомления</div></div>
+        </div>
+        <ol class="steps" id="steps"><li>Нажмите «Запустить цикл».</li></ol>
+        <div class="inst-foot">
+          <button class="btn" type="button" id="cyc-run">Запустить цикл</button>
+          <span class="note grow">Схема работы системы на условных данных.</span>
+        </div>
+      </div>
+    </article>
+
+    <style>
+    .chat{padding:14px; display:flex; flex-direction:column; gap:8px; height:300px; overflow-y:auto; background:var(--term-panel); font-family:var(--body); font-size:14px}
+    .msg{max-width:86%; padding:8px 11px; border-radius:12px; line-height:1.45; overflow-wrap:anywhere}
+    .msg.me{align-self:flex-end; background:#2a5d94; color:#fff; border-bottom-right-radius:4px}
+    .msg.bot{align-self:flex-start; background:var(--term-bg); border:1px solid var(--term-line); color:var(--term-fg); border-bottom-left-radius:4px}
+    .msg .kb{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+    .msg .kb button{font-family:var(--mono)}
+    .bar{height:6px; background:var(--term-line); border-radius:3px; margin-top:8px; overflow:hidden}
+    .bar i{display:block; height:100%; width:0; background:var(--py-yellow); transition:width .12s linear}
+    .chat-in{display:flex; gap:8px; padding:12px 14px; border-top:1px solid var(--term-line)}
+    .chat-in .tin{flex:1 1 auto}
+    </style>
+    <article class="exp">
+      <div class="exp-main">
+        <div class="meta"><span class="kind">Telegram-бот</span><span class="label">Скачивание медиа по ссылке</span></div>
+        <h3>TMD-1</h3>
+        <p class="lede">Бот скачивает видео и фото по ссылке с YouTube, TikTok и Instagram и даёт выбрать качество там, где платформа это позволяет.</p>
+        <ul>
+          <li>Определение платформы по ссылке, загрузка через <b>yt-dlp</b> и <b>instaloader</b>, обработка через ffmpeg.</li>
+          <li>Настройки пользователей хранятся в SQLite. <b>Rate limiting</b> защищает бота от перегрузки.</li>
+          <li>Сервис упакован в Docker; перед кодом написано ТЗ в стиле ГОСТ.</li>
+        </ul>
+        <div class="metrics">
+          <div class="metric hl"><div class="v">3</div><div class="k">платформы</div></div>
+          <div class="metric"><div class="v">3 / 20 с</div><div class="k">лимит запросов в демо</div></div>
+        </div>
+        <div class="stack"><span>Python</span><span>aiogram 3</span><span>yt-dlp</span><span>instaloader</span><span>ffmpeg</span><span>SQLite</span><span>Docker</span></div>
+      </div>
+      <div class="inst">
+        <div class="inst-head"><span>@tmd1_bot · чат</span><span class="live">online</span></div>
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <form class="chat-in" id="chat-form">
+          <input class="tin" id="chat-input" type="text" autocomplete="off" aria-label="Ссылка" value="https://youtu.be/dQw4w9WgXcQ">
+          <button class="btn" type="submit">Отправить</button>
+        </form>
+        <div class="inst-foot"><span class="note">Имитация бота: файлы не скачиваются. Попробуйте ссылки TikTok или Instagram и отправьте больше трёх подряд.</span></div>
+      </div>
+    </article>
+
+    <style>
+    .pages{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px; padding:14px}
+    .pg{aspect-ratio:3/4; border:1px solid var(--term-line); border-radius:6px; background:var(--term-panel); padding:7px; display:flex; flex-direction:column; gap:4px; position:relative; transition:border-color .2s, background .2s}
+    .pg i{display:block; height:3px; border-radius:2px; background:var(--term-line)}
+    .pg.scan i{height:5px; opacity:.55; transform:rotate(-1.5deg)}
+    .pg span{position:absolute; left:6px; bottom:5px; font-size:10px; color:var(--term-dim)}
+    .pg.text{border-color:var(--ok)} .pg.text span{color:var(--ok)}
+    .pg.vis{border-color:var(--py-yellow)} .pg.vis span{color:var(--py-yellow)}
+    .pg.cur{box-shadow:0 0 0 2px var(--term-fg)}
+    .lanes{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; padding:0 14px 12px; font-size:12px}
+    .lane{border:1px solid var(--term-line); border-radius:8px; padding:8px 10px}
+    .lane b{font-weight:500} .lane .c{font-size:20px; font-variant-numeric:tabular-nums}
+    .md{border-top:1px solid var(--term-line); max-height:150px; overflow:hidden}
+    </style>
+    <article class="exp">
+      <div class="exp-main">
+        <div class="meta"><span class="kind">Сервис · REST API</span><span class="label">Конвертер документов</span></div>
+        <h3>pdf2md + md-service</h3>
+        <p class="lede">Гибридный конвейер переводит PDF в Markdown, а отдельный FastAPI-сервис отдаёт конвертацию через API.</p>
+        <ul>
+          <li><b>Маршрутизация по страницам</b>: где есть текстовый слой, страница идёт быстрым путём; сканы уходят в vision-модель.</li>
+          <li>Дорогая модель вызывается только там, где без неё не обойтись, поэтому документ обрабатывается быстрее и дешевле.</li>
+          <li>Следующий шаг — объединить конвейер и сервис в один backend с параметром <b>backend=hybrid</b>.</li>
+        </ul>
+        <div class="metrics">
+          <div class="metric hl"><div class="v">2</div><div class="k">пути обработки страницы</div></div>
+          <div class="metric"><div class="v">1</div><div class="k">REST-эндпоинт для клиентов</div></div>
+        </div>
+        <div class="stack"><span>Python</span><span>FastAPI</span><span>PDF-парсинг</span><span>Vision LLM</span></div>
+      </div>
+      <div class="inst">
+        <div class="inst-head"><span>POST /convert · report.pdf · 10 стр.</span><span id="pdf-lbl">ожидание</span></div>
+        <div class="pages" id="pages"></div>
+        <div class="lanes">
+          <div class="lane"><b class="s-ok">текстовый слой</b><div class="c" id="c-text">0</div><div class="note">быстрый путь</div></div>
+          <div class="lane"><b class="s-hot">vision-модель</b><div class="c" id="c-vis">0</div><div class="note">для сканов</div></div>
+        </div>
+        <div class="md"><pre class="code" id="md"></pre></div>
+        <div class="inst-foot">
+          <button class="btn" type="button" id="pdf-run">Конвертировать</button>
+          <span class="note grow">Иллюстрация маршрутизации: страницы и текст условные.</span>
+        </div>
+      </div>
+    </article>
+
+    <style>
+    .gchat{padding:12px 14px; display:grid; gap:6px; font-family:var(--body); font-size:13px; height:206px; overflow-y:auto; background:var(--term-panel)}
+    .gm{display:grid; grid-template-columns:44px minmax(0,1fr); gap:8px; transition:opacity .2s}
+    .gm .t{font-family:var(--mono); font-size:11px; color:var(--term-dim); padding-top:2px}
+    .gm b{font-weight:600; color:#9cc8ff}
+    .gm.out{opacity:.28}
+    .seg{display:inline-flex; gap:6px; flex-wrap:wrap}
+    .sum{border-top:1px solid var(--term-line); min-height:128px}
+    </style>
+    <article class="exp">
+      <div class="exp-main">
+        <div class="meta"><span class="kind">Telegram-бот · LLM</span><span class="label">Пересказ группового чата</span></div>
+        <h3>Саммари чата на локальной LLM</h3>
+        <p class="lede">Бот сохраняет сообщения группы и по команде пересказывает выбранный период: час, день или неделю.</p>
+        <ul>
+          <li>Сообщения хранятся в базе, а выборка за период уходит в модель одним промптом.</li>
+          <li>Модель <b>qwen3:4b</b> работает локально через <b>Ollama</b>: переписка не уходит во внешние сервисы.</li>
+          <li>Сначала замеряю скорость на своём ПК, потом выбираю, как разворачивать в продакшене.</li>
+        </ul>
+        <div class="metrics">
+          <div class="metric hl"><div class="v">0</div><div class="k">внешних API для данных чата</div></div>
+          <div class="metric"><div class="v">4B</div><div class="k">параметров у модели</div></div>
+        </div>
+        <div class="stack"><span>Python</span><span>aiogram 3</span><span>Ollama</span><span>qwen3:4b</span><span>SQL</span></div>
+      </div>
+      <div class="inst">
+        <div class="inst-head"><span>чат «Команда проекта»</span><span id="sum-lbl">0 сообщений в выборке</span></div>
+        <div class="gchat" id="gchat"></div>
+        <div class="inst-foot">
+          <div class="seg" role="group" aria-label="Период">
+            <button class="ghost" type="button" data-p="1" aria-pressed="true">1 час</button>
+            <button class="ghost" type="button" data-p="2" aria-pressed="false">сегодня</button>
+            <button class="ghost" type="button" data-p="3" aria-pressed="false">неделя</button>
+          </div>
+          <button class="btn" type="button" id="sum-run">/summary</button>
+        </div>
+        <div class="sum"><pre class="code" id="sum"><span class="k-dim">Выберите период и отправьте /summary.</span></pre></div>
+        <div class="inst-foot"><span class="note">Пример переписки и пересказа условный.</span></div>
+      </div>
+    </article>
+  </section>
+
+  <style>
+  .job{display:grid; grid-template-columns:180px minmax(0,1fr); gap:32px; padding-block:26px; border-bottom:1px solid var(--line)}
+  .job:last-child{border-bottom:0}
+  .job .when{font-family:var(--mono); font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .job h3{font-size:24px}
+  .job .pos{color:var(--accent); font-weight:500; margin-top:4px}
+  .job ul{margin:12px 0 0; padding-left:18px; color:var(--muted); max-width:70ch}
+  .job ul li{margin-top:4px}
+  .job ul li b{color:var(--ink); font-weight:600}
+  </style>
+  <section id="experience">
+    <div class="sec-head"><h2>Опыт</h2><p>Практики в компаниях: требования, API, проектирование систем и данных.</p></div>
+    <div>
+      <div class="job">
+        <div class="when">02.2026 — 06.2026</div>
+        <div>
+          <h3>Уком СВ</h3>
+          <div class="pos">Системный аналитик</div>
+          <ul>
+            <li>Нашёл узкое место: ручной нормоконтроль в AutoCAD занимал <b>3–7 дней</b> на секцию.</li>
+            <li>Собрал требования у трёх групп стейкхолдеров, описал процессы AS-IS и TO-BE в BPMN 2.0.</li>
+            <li>Спроектировал ИИ-сервис из 5 модулей на GigaChat Vision API: цикл согласования сократился с 18–22 до <b>2–4 рабочих дней</b>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="job">
+        <div class="when">02.2024 — 06.2025</div>
+        <div>
+          <h3>Целлюлоза.ру</h3>
+          <div class="pos">Бизнес-аналитик</div>
+          <ul>
+            <li>Спроектировал ER-модель платформы, <b>спецификацию REST API</b> и архитектуру модуля рекомендаций, который ушёл в продакшен.</li>
+            <li>Собирал данные из SQL и обрабатывал в pandas для приоритизации функций и отчётов руководству.</li>
+            <li>Время выхода новой книги на платформу <b>−20%</b>, критических багов на приёмке <b>−30%</b>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+  .skills{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:28px}
+  .skills h3{font-family:var(--mono); font-size:12px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:12px}
+  .skills ul{list-style:none; margin:0; padding:0; display:grid; gap:6px}
+  .two{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:40px}
+  .list{list-style:none; margin:0; padding:0}
+  .list li{padding-block:14px; border-bottom:1px solid var(--line)}
+  .list li:last-child{border-bottom:0}
+  .list .t{font-weight:600}
+  .list .d{color:var(--muted); font-size:15px; margin-top:2px}
+  footer{padding-block:56px 72px; border-top:1px solid var(--line)}
+  footer h2{font-size:clamp(32px, 5vw, 60px); font-weight:800; letter-spacing:-.02em; max-width:17ch}
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr; gap:36px; padding-block:40px 48px}
+    .exp{grid-template-columns:1fr; gap:24px}
+    .pipe{grid-template-columns:repeat(2, minmax(0,1fr)); row-gap:8px}
+    .job{grid-template-columns:1fr; gap:6px}
+    .skills{grid-template-columns:repeat(2, minmax(0,1fr))}
+    .two{grid-template-columns:1fr}
+  }
+  @media (max-width:520px){
+    .skills{grid-template-columns:1fr}
+    .facts{grid-template-columns:1fr 1fr}
+    .flow{grid-template-columns:1fr}
+    .pages{grid-template-columns:repeat(5, minmax(0,1fr)); gap:5px; padding:10px}
+    nav.top ul{gap:14px}
+  }
+  </style>
+  <section id="skills">
+    <div class="sec-head"><h2>Навыки</h2></div>
+    <div class="skills">
+      <div><h3>Backend</h3><ul><li>Python 3, ООП, type hints</li><li>FastAPI, Pydantic</li><li>asyncio, async/await</li><li>REST API, OpenAPI / Swagger</li></ul></div>
+      <div><h3>Данные</h3><ul><li>SQL</li><li>PostgreSQL, SQLite</li><li>Проектирование схем, ER-модели</li><li>pandas</li></ul></div>
+      <div><h3>Интеграции</h3><ul><li>aiogram 3, Telegram Bot API</li><li>Telegram Mini Apps, Stars</li><li>Chrome Extensions (JS)</li><li>LLM: Ollama, GigaChat API</li></ul></div>
+      <div><h3>Инструменты</h3><ul><li>Docker</li><li>Git, GitHub</li><li>Linux</li><li>pytest</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="two">
+      <div>
+        <div class="sec-head" style="margin-bottom:12px"><h2>Ещё проекты</h2></div>
+        <ul class="list">
+          <li><div class="t">HH Market Analytics</div><div class="d">Собирает вакансии по специальности и ранжирует требования работодателей по частоте. Chrome-расширение, API и Telegram-бот.</div></li>
+          <li><div class="t">ИИ-нормоконтроль планировок</div><div class="d">5 модулей на Python и GigaChat Vision API: DXF → PNG, проверка по СП 54, индекс эргономики, PDF-протокол.</div></li>
+          <li><div class="t"><a href="https://github.com/HPAINH/neonflow" target="_blank" rel="noopener">NEONFLOW</a></div><div class="d">Платформа командной работы: задачи, аналитика, база знаний, чат и звонки.</div></li>
+          <li><div class="t">SQL Quest</div><div class="d">Веб-игра для прокачки SQL: от JOIN до оконных функций.</div></li>
+        </ul>
+      </div>
+      <div>
+        <div class="sec-head" style="margin-bottom:12px"><h2>Образование</h2></div>
+        <ul class="list">
+          <li><div class="t">НИТУ «МИСИС», магистратура · 2028</div><div class="d">09.04.03 Прикладная информатика, «Искусственный интеллект и машинное обучение».</div></li>
+          <li><div class="t">РТУ МИРЭА, бакалавриат · 2026</div><div class="d">Бизнес-информатика, «Архитектура предприятия». Диплом с отличием.</div></li>
+          <li><div class="t">РТУ МИРЭА, «Цифровая кафедра» · 2025</div><div class="d">Разработка и тестирование сервисов искусственного интеллекта.</div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <div class="label">Контакты</div>
+    <h2 style="margin-top:12px">Ищу позицию junior+ Python backend-разработчика</h2>
+    <div class="contacts">
+      <a class="chip primary" href="https://t.me/SA_BA_ML" target="_blank" rel="noopener">Написать в Telegram</a>
+      <a class="chip" href="https://github.com/HPAINH" target="_blank" rel="noopener">github.com/HPAINH</a>
+      <button class="chip copy-mail" type="button" data-toast="toast-bottom">Скопировать email</button>
+    </div>
+    <div class="toast" id="toast-bottom" aria-live="polite"></div>
+  </footer>
+</div>
+
+<script>
+{
+  const MAIL = 'german.gadzhimagomedov@gmail.com';
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+  function onVisible(el, fn){
+    if(!('IntersectionObserver' in window)){ fn(); return; }
+    const io = new IntersectionObserver(es => { es.forEach(e => { if(e.isIntersecting){ io.disconnect(); fn(); } }); }, {threshold:.35});
+    io.observe(el);
+  }
+
+  document.querySelectorAll('.copy-mail').forEach(b => {
+    b.addEventListener('click', () => {
+      const t = $(b.dataset.toast);
+      const done = m => { t.textContent = m; setTimeout(() => { t.textContent = ''; }, 2600); };
+      try{ navigator.clipboard.writeText(MAIL).then(() => done('Скопировано: ' + MAIL), () => done(MAIL)); }
+      catch(e){ done(MAIL); }
+    });
+  });
+
+  /* JSON highlighter */
+  function hl(obj){
+    const json = JSON.stringify(obj, null, 2);
+    return esc(json)
+      .replace(/(&quot;[^&]*?&quot;)(\s*:)/g, '<span class="k-key">$1</span>$2')
+      .replace(/(:\s*|\[\s*|,\s*|^\s*)(&quot;[^&]*?&quot;)/gm, '$1<span class="k-str">$2</span>')
+      .replace(/(:\s*)(-?\d+(\.\d+)?|true|false|null)/g, '$1<span class="k-num">$2</span>');
+  }
+
+  /* hero: API console */
+  const EPS = [
+    {m:'GET', p:'/health', body:null, code:200, ms:3, res:{status:'ok', version:'1.0.0', db:'ok'}},
+    {m:'POST', p:'/vacancies/score', body:{resume:'python-backend', vacancies:[
+        {id:'1042', title:'Junior Python Developer (FastAPI)'},
+        {id:'1043', title:'Python-разработчик, Django'},
+        {id:'1044', title:'Senior Go Engineer'}]},
+      code:200, ms:41, res:{scored:3, apply:[{id:'1042', score:0.91}, {id:'1043', score:0.74}], skip:[{id:'1044', reason:'stack_mismatch'}], cover_letter_required:['1043']}},
+    {m:'POST', p:'/licenses/activate', body:{key:'HHA-7Q2K-91XD', device_id:'win-3f9a'}, code:200, ms:12, res:{active:true, plan:'pro', expires_at:'2027-01-04'}},
+    {m:'POST', p:'/licenses/activate', body:{key:'HHA-7Q2K-91XD', device_id:'mac-b21c'}, code:409, ms:9, res:{detail:'Ключ уже привязан к другому устройству'}}
+  ];
+  const req = $('req'), resp = $('resp'), st = $('status'), lat = $('lat'), log = $('log');
+  const epBtns = document.querySelectorAll('.eps button');
+  let typing = null, busy = 0;
+  function stamp(){ const d = new Date(); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2,'0')).join(':'); }
+  function addLog(html){
+    const li = document.createElement('li'); li.innerHTML = '<span class="k-dim">' + stamp() + '</span> ' + html;
+    log.appendChild(li); while(log.children.length > 7) log.removeChild(log.firstChild);
+  }
+  async function call(i){
+    const e = EPS[i], my = ++busy;
+    epBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ep === String(i))));
+    req.innerHTML = '<span class="' + (e.m === 'GET' ? 's-ok' : 'k-key') + '">' + e.m + '</span> ' + esc(e.p) + ' <span class="k-dim">HTTP/1.1</span>\n<span class="k-dim">X-License-Key: HHA-••••-91XD</span>' + (e.body ? '\n' + hl(e.body) : '');
+    st.className = 'k-dim'; st.textContent = 'ожидание ответа…'; lat.textContent = ''; resp.innerHTML = '';
+    await sleep(260 + e.ms * 4);
+    if(my !== busy) return;
+    const ok = e.code < 400;
+    st.className = ok ? 's-ok' : 's-err';
+    st.textContent = e.code + ' ' + (ok ? 'OK' : 'Conflict');
+    lat.textContent = e.ms + ' мс';
+    addLog('INFO: "' + e.m + ' ' + esc(e.p) + '" <span class="' + (ok ? 's-ok' : 's-err') + '">' + e.code + '</span>');
+    const full = hl(e.res);
+    if(reduce){ resp.innerHTML = full; return; }
+    clearInterval(typing);
+    const plain = JSON.stringify(e.res, null, 2); let n = 0;
+    typing = setInterval(() => {
+      if(my !== busy){ clearInterval(typing); return; }
+      n += 6; resp.textContent = plain.slice(0, n);
+      if(n >= plain.length){ clearInterval(typing); resp.innerHTML = full; }
+    }, 16);
+  }
+  epBtns.forEach(b => b.addEventListener('click', () => call(+b.dataset.ep)));
+  addLog('INFO: Started server process');
+  addLog('INFO: Uvicorn running on <span class="k-str">http://0.0.0.0:8000</span>');
+  call(0);
+  if(!reduce){
+    let auto = 1, user = false;
+    epBtns.forEach(b => b.addEventListener('click', () => { user = true; }));
+    const timer = setInterval(() => { if(user){ clearInterval(timer); return; } call(auto); auto = (auto + 1) % EPS.length; }, 4200);
+  }
+
+  /* project 1: autoapply cycle */
+  const STEPS = [
+    {on:['n-bot'], t:'<b>Бот</b> → API: пользователь нажал «Старт» в Mini App'},
+    {on:['n-api'], t:'<b>API</b>: лицензия <span class="s-ok">активна</span>, план pro'},
+    {on:['n-hh','n-ext'], t:'<b>Расширение</b> читает выдачу hh.ru: 20 вакансий'},
+    {on:['n-ext','n-api'], t:'<b>Расширение</b> → POST /vacancies/score (20)'},
+    {on:['n-api'], t:'<b>API</b>: подходят 14, отсеяно 6 по стеку и опыту'},
+    {on:['n-hh','n-ext'], t:'<b>Расширение</b> откликается: 12 <span class="s-ok">отправлено</span>'},
+    {on:['n-api','n-bot'], t:'<b>Бот</b>: 2 вакансии требуют письмо, <span class="s-hot">ссылки отправлены вам</span>'}
+  ];
+  const stepsEl = $('steps'), cycLbl = $('cyc-lbl'), cycBtn = $('cyc-run');
+  const nodes = ['n-hh','n-ext','n-api','n-bot'].map($);
+  let cycRunning = false;
+  async function runCycle(){
+    if(cycRunning) return; cycRunning = true; cycBtn.disabled = true;
+    stepsEl.innerHTML = '';
+    for(let k = 0; k < STEPS.length; k++){
+      const s = STEPS[k];
+      nodes.forEach(n => n.classList.toggle('on', s.on.indexOf(n.id) >= 0));
+      const li = document.createElement('li'); li.innerHTML = s.t; stepsEl.appendChild(li);
+      cycLbl.textContent = 'шаг ' + (k + 1) + '/' + STEPS.length;
+      await sleep(900);
+    }
+    nodes.forEach(n => n.classList.remove('on'));
+    cycLbl.textContent = 'цикл завершён';
+    cycRunning = false; cycBtn.disabled = false;
+  }
+  cycBtn.addEventListener('click', runCycle);
+  onVisible($('steps'), runCycle);
+
+  /* project 2: TMD-1 chat */
+  const chat = $('chat'), form = $('chat-form'), cin = $('chat-input');
+  const hits = [];
+  const PLAT = [
+    {re:/(youtube\.com|youtu\.be)/i, name:'YouTube', q:[['1080p', 48.2], ['720p', 24.6], ['480p', 12.1], ['Только аудио', 3.4]]},
+    {re:/tiktok\.com/i, name:'TikTok', q:[['HD без водяного знака', 9.8], ['SD', 4.1]]},
+    {re:/instagram\.com/i, name:'Instagram', q:[['Оригинал', 6.3]]}
+  ];
+  function say(who, html){
+    const d = document.createElement('div'); d.className = 'msg ' + who; d.innerHTML = html;
+    chat.appendChild(d); chat.scrollTop = chat.scrollHeight; return d;
+  }
+  say('bot', 'Привет! Пришлите ссылку на видео или фото из YouTube, TikTok или Instagram.');
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const url = cin.value.trim(); if(!url) return;
+    say('me', esc(url)); cin.value = '';
+    const now = Date.now();
+    while(hits.length && now - hits[0] > 20000) hits.shift();
+    if(hits.length >= 3){
+      const wait = Math.ceil((20000 - (now - hits[0])) / 1000);
+      await sleep(250); say('bot', '<span class="s-hot">Слишком много запросов.</span> Лимит — 3 ссылки за 20 секунд, подождите ' + wait + '\u00a0с.');
+      return;
+    }
+    hits.push(now);
+    await sleep(350);
+    const p = PLAT.find(x => x.re.test(url));
+    if(!p){ say('bot', 'Не распознал ссылку. Поддерживаются YouTube, TikTok и Instagram.'); return; }
+    const m = say('bot', p.name + ': выберите качество<div class="kb">' + p.q.map((q, k) => '<button class="ghost" type="button" data-k="' + k + '">' + esc(q[0]) + '</button>').join('') + '</div>');
+    m.querySelectorAll('button').forEach(b => b.addEventListener('click', async () => {
+      m.querySelectorAll('button').forEach(x => { x.disabled = true; });
+      const q = p.q[+b.dataset.k];
+      const pr = say('bot', 'Скачиваю ' + esc(q[0]) + '…<div class="bar"><i></i></div>');
+      const bar = pr.querySelector('i');
+      for(let v = 0; v <= 100; v += 10){ bar.style.width = v + '%'; await sleep(110); }
+      pr.innerHTML = '<span class="s-ok">Готово</span> · ' + p.name + ' · ' + esc(q[0]) + ' · ' + q[1].toFixed(1).replace('.', ',') + ' МБ';
+      chat.scrollTop = chat.scrollHeight;
+    }));
+  });
+
+  /* project 3: pdf2md routing */
+  const PG = ['text','text','scan','text','text','scan','text','text','text','scan'];
+  const pagesEl = $('pages');
+  pagesEl.innerHTML = PG.map((k, i) => '<div class="pg' + (k === 'scan' ? ' scan' : '') + '" data-i="' + i + '">' + '<i style="width:80%"></i><i></i><i style="width:65%"></i><i></i><i style="width:72%"></i><i style="width:50%"></i>'.repeat(1) + '<span>' + (i + 1) + '</span></div>').join('');
+  const pgs = pagesEl.querySelectorAll('.pg'), cText = $('c-text'), cVis = $('c-vis'), md = $('md'), pdfLbl = $('pdf-lbl'), pdfBtn = $('pdf-run');
+  const MD = [
+    '<span class="s-hot"># Отчёт о проекте</span>',
+    '',
+    '<span class="s-hot">## 1. Цели</span>',
+    '- Сократить время обработки заявок',
+    '- Убрать ручной ввод данных',
+    '',
+    '<span class="k-dim">&lt;!-- стр. 3: скан, распознано vision-моделью --&gt;</span>',
+    '| Показатель | До | После |',
+    '|---|---|---|',
+    '| Время, мин | 42 | 9 |'
+  ];
+  let pdfRunning = false;
+  async function runPdf(){
+    if(pdfRunning) return; pdfRunning = true; pdfBtn.disabled = true;
+    let t = 0, v = 0; cText.textContent = '0'; cVis.textContent = '0'; md.innerHTML = '';
+    pgs.forEach(p => p.classList.remove('text','vis','cur'));
+    for(let i = 0; i < PG.length; i++){
+      const p = pgs[i]; p.classList.add('cur'); pdfLbl.textContent = 'стр. ' + (i + 1) + '/10';
+      await sleep(PG[i] === 'scan' ? 700 : 220);
+      p.classList.remove('cur'); p.classList.add(PG[i] === 'scan' ? 'vis' : 'text');
+      if(PG[i] === 'scan') cVis.textContent = ++v; else cText.textContent = ++t;
+      md.innerHTML = MD.slice(0, Math.round((i + 1) / PG.length * MD.length)).join('\n');
+    }
+    pdfLbl.innerHTML = '<span class="s-ok">200 OK</span> · result.md';
+    pdfRunning = false; pdfBtn.disabled = false;
+  }
+  pdfBtn.addEventListener('click', runPdf);
+  onVisible(pagesEl, runPdf);
+
+  /* project 4: chat summary */
+  const MSGS = [
+    {p:3, t:'пн', a:'Аня', x:'Созвон по релизу переносим на среду.'},
+    {p:3, t:'вт', a:'Илья', x:'Залил миграции, нужна проверка на стенде.'},
+    {p:2, t:'09:12', a:'Аня', x:'Сегодня фиксим баг с оплатой, он блокирует релиз.'},
+    {p:2, t:'10:40', a:'Марат', x:'Нашёл причину: таймаут при запросе к платёжному шлюзу.'},
+    {p:2, t:'11:05', a:'Илья', x:'Предлагаю ретраи с backoff и увеличить таймаут до 10 с.'},
+    {p:1, t:'14:20', a:'Марат', x:'Ретраи готовы, PR на ревью.'},
+    {p:1, t:'14:35', a:'Аня', x:'Ревью беру я, к 16:00 закончу.'},
+    {p:1, t:'14:52', a:'Илья', x:'Тогда выкатываем после 17:00, я дежурю.'}
+  ];
+  const SUM = {
+    1: ['За последний час:', '• Марат закончил ретраи для оплаты, PR на ревью.', '• Аня проверит PR до 16:00.', '• Выкатка после 17:00, дежурит Илья.'],
+    2: ['За сегодня:', '• Баг с оплатой блокировал релиз: причина — таймаут шлюза.', '• Решение: ретраи с backoff и таймаут 10 с, PR на ревью у Ани.', '• Выкатка после 17:00, дежурит Илья.'],
+    3: ['За неделю:', '• Созвон по релизу перенесён на среду.', '• Миграции залиты, ждут проверки на стенде.', '• Баг с оплатой исправлен ретраями; выкатка сегодня после 17:00.']
+  };
+  const gchat = $('gchat'), sumEl = $('sum'), sumLbl = $('sum-lbl'), sumBtn = $('sum-run');
+  gchat.innerHTML = MSGS.map(m => '<div class="gm" data-p="' + m.p + '"><span class="t">' + esc(m.t) + '</span><span><b>' + esc(m.a) + ':</b> ' + esc(m.x) + '</span></div>').join('');
+  const gms = gchat.querySelectorAll('.gm'), pBtns = document.querySelectorAll('[data-p][aria-pressed]');
+  let period = 1, sumTimer = null;
+  function setPeriod(p){
+    period = p;
+    pBtns.forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.p === p)));
+    let n = 0; gms.forEach(g => { const inn = +g.dataset.p <= p; g.classList.toggle('out', !inn); if(inn) n++; });
+    sumLbl.textContent = n + ' ' + (n === 1 ? 'сообщение' : n < 5 ? 'сообщения' : 'сообщений') + ' в выборке';
+  }
+  pBtns.forEach(b => b.addEventListener('click', () => setPeriod(+b.dataset.p)));
+  setPeriod(1);
+  gchat.scrollTop = gchat.scrollHeight;
+  async function runSum(){
+    clearInterval(sumTimer); sumBtn.disabled = true;
+    sumEl.innerHTML = '<span class="k-dim">ollama · qwen3:4b · генерирую…</span>';
+    await sleep(700);
+    const text = SUM[period].join('\n');
+    if(reduce){ sumEl.textContent = text; sumBtn.disabled = false; return; }
+    let n = 0;
+    sumTimer = setInterval(() => { n += 3; sumEl.textContent = text.slice(0, n); if(n >= text.length){ clearInterval(sumTimer); sumBtn.disabled = false; } }, 18);
+  }
+  sumBtn.addEventListener('click', runSum);
+}
+</script>
+</body>
+</html>
